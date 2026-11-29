@@ -70,6 +70,7 @@ body.auth header,body.auth .bnav{display:none}body.auth{padding-bottom:0}body.au
 .ac{background:var(--card);color:var(--tx);border-radius:26px;padding:22px;box-shadow:0 18px 50px rgba(20,10,80,.35);max-width:440px;width:100%;margin:0 auto}
 .ac h2{font-size:21px;margin:0 0 4px}.ac p{margin:0 0 16px;color:var(--mu);font-size:13px}.ac label{margin-bottom:12px}.ac a{color:var(--pr);font-weight:600;font-size:13px}
 .af{display:block}.fi{position:relative}.fi>span{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px}.fi input{padding-left:42px}.fi .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;padding:6px}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:14px}.seg button{flex:1;border:0;background:none;padding:10px;border-radius:11px;font:600 14px system-ui;color:var(--mu);cursor:pointer}.seg button.on{background:var(--card);color:var(--pr);box-shadow:var(--sh)}
 </style></head>
 <body>
 <header><button class="ib" onclick="openDrawer()" aria-label="Menu">☰</button><div class="brand"><span id="shl"><svg width="40" height="40" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#5b4bf0"/><rect x="15" y="8" width="18" height="32" rx="4" fill="#fff"/><rect x="18" y="12" width="12" height="20" rx="1.5" fill="#5b4bf0"/><rect x="22.5" y="35" width="3" height="1.5" rx=".7" fill="#5b4bf0"/></svg></span><div><b id="shn">TECNO Official Showroom by TECH Hub</b><small id="sha">Bazar Road, Beside The One Bank, Sadar Lakshmipur</small></div></div><small id="dt" style="display:none"></small><button class="ib" onclick="go('notes')" aria-label="Notifications">🔔<span id="bdot"></span></button><button class="ib" id="hav" onclick="go('profile')" aria-label="Profile"></button></header>
@@ -81,7 +82,7 @@ const K='mobshop_v1';
 let db={phones:[],acc:[],promos:[],sales:[],txns:[]};
 try{let s=localStorage.getItem(K);if(!s&&window.Android&&typeof Android.loadData==='function')s=Android.loadData();if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
 db.set=Object.assign({shop:'TECNO Official Showroom by TECH Hub',addr:'Bazar Road, Beside The One Bank, Sadar Lakshmipur',tel:'',low:3,lock:10,months:3,accs:[...ACCS]},db.set);db.del=db.del||[];db.notes=db.notes||[];db.costs=db.costs||[];db.msgs=db.msgs||[];ACCS.length=0;ACCS.push(...db.set.accs);
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}try{if(window.Android&&typeof Android.persist==='function')Android.persist(JSON.stringify(db))}catch(e){}if(typeof driveSoon==='function')driveSoon()};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}try{if(window.Android&&typeof Android.persist==='function')Android.persist(JSON.stringify(db))}catch(e){}if(typeof driveSoon==='function')driveSoon();if(typeof syncSoon==='function')syncSoon()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pad=n=>String(n).padStart(2,'0');
 const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -147,7 +148,7 @@ V.sell=()=>{
   <label>Customer number<input type="tel" value="${esc(sf.phone)}" onchange="sset('phone',this.value)"></label>
   <label>Payment<select onchange="sset('pay',this.value);draw()"><option value="full"${sf.pay==='full'?' selected':''}>Full payment</option><option value="inst"${sf.pay==='inst'?' selected':''}>Installment</option></select></label>
   ${sf.pay==='inst'?`<label>Down payment (৳)<input type="number" min="0" value="${sf.down}" onchange="sset('down',this.value);draw()"></label><label>Months<input type="number" min="1" max="36" value="${sf.months}" onchange="sset('months',this.value);draw()"></label>`:''}
-  <label>Money received into<select onchange="sset('acc',this.value)">${accOpts(sf.acc)}</select></label></div>
+  <label>Money received into<select onchange="sset('acc',this.value);draw()">${accOpts(sf.acc)}</select>${accHint(sf.acc)}</label></div>
   <div class="row" style="margin-top:10px"><div><small>Discount ${M(g.disc)}</small><b style="font-size:20px">Total ${M(g.total)}</b>${sf.pay==='inst'?`<small>Balance ${M(g.total-g.down)} · ${M(g.monthly)}/month</small>`:''}</div><button class="btn" onclick="sell()">Complete sale</button></div></div>`;
 };
 function sset(k,v){sf[k]=v}
@@ -234,7 +235,7 @@ function appBack(){if(!cur)return false;if(document.body.classList.contains('dop
 const commitPw=()=>{try{if(window.Android&&Android.savePassword)Android.savePassword()}catch(e){}};
 function drawDrawer(bg){
   const items=g=>g[1].filter(i=>tabOk(i[0])).map(i=>`<button class="di ${i[0]===view?'on':''}" onclick="go('${i[0]}');closeDrawer()"><i>${i[1]}</i>${i[2]}${bg[i[0]]?`<span class="tag bad">${bg[i[0]]}</span>`:''}</button>`).join('');
-  $('drawer').innerHTML=`<div class="dh">${av(cur,56)}<b>${esc(cur.name)}</b><small>${cur.role==='admin'?'Admin':'Staff'}${cur.login?' · '+esc(cur.login):''}</small></div>`+GROUPS.map(g=>{const h=items(g);return h?`<div class="dg"><h4>${g[0]}</h4>${h}</div>`:''}).join('')+`<div class="dg" style="margin-top:auto;padding-bottom:14px"><button class="di" onclick="closeDrawer();lock()"><i>🔒</i>Lock app</button></div>`;
+  $('drawer').innerHTML=`<div class="dh">${av(cur,56)}<b>${esc(cur.name)}</b><small>${cur.role==='admin'?'Admin':'Staff'}${cur.login?' · '+esc(cur.login):''}</small><br><small id="sstat">${syncLabel()}</small></div>`+GROUPS.map(g=>{const h=items(g);return h?`<div class="dg"><h4>${g[0]}</h4>${h}</div>`:''}).join('')+`<div class="dg" style="margin-top:auto;padding-bottom:14px"><button class="di" onclick="closeDrawer();lock()"><i>🔒</i>Lock app</button></div>`;
 }
 function draw(){
   document.body.classList.toggle('auth',!cur);closeDrawer();
@@ -259,10 +260,12 @@ function authView(){
   const pin=(id,ac)=>`<input id="${id}" type="password" name="${ac==='current-password'?'password':'new-password'}" autocomplete="${ac}" inputmode="numeric" maxlength="8" placeholder="4–8 digit PIN"><button type="button" class="eye" onclick="eyePin('${id}')">👁️</button>`;
   const bw='style="width:100%;margin-top:4px"';
   if(authS.mode==='showrec')return wrap('Save your recovery code','Write it down and keep it safe. It is the only way to reset the admin PIN if you forget it. It is shown only once.',`<div class="v" style="text-align:center;letter-spacing:6px;font-size:30px;margin:14px 0">${authS.rc}</div><button class="btn" ${bw} onclick="authS.mode='';authS.rc='';draw()">I saved it</button>`);
-  if(!db.users.length)return wrap('Welcome 👋','Create the owner account to get started.',`<form class="af" onsubmit="event.preventDefault();setupAdmin()" autocomplete="on">${fld('🙍','Owner name','<input id="an1" value="Admin" autocomplete="name">')}${fld('📱','Phone number or Gmail (used to login)','<input id="al1" name="username" autocomplete="username" placeholder="01XXXXXXXXX or you@gmail.com">')}${fld('🔒','PIN',pin('ap1','new-password'))}${fld('🔒','Confirm PIN',pin('ap2','new-password'))}<button class="btn" type="submit" ${bw}>Create admin account</button></form>${canDrive()?`<button class="btn o" ${bw} onclick="driveRestore()">☁️ Restore from Google Drive</button>`:''}${canPick()?`<div style="text-align:center;margin-top:12px"><a href="#" onclick="Android.pickFile();return false">Restore from a backup file</a></div>`:''}`);
+  if(!db.users.length)return wrap('Welcome 👋','Create the owner account to get started.',`<form class="af" onsubmit="event.preventDefault();setupAdmin()" autocomplete="on">${fld('🙍','Owner name','<input id="an1" value="Admin" autocomplete="name">')}${fld('📱','Phone number or Gmail (used to login)','<input id="al1" name="username" autocomplete="username" placeholder="01XXXXXXXXX or you@gmail.com">')}${fld('🔒','PIN',pin('ap1','new-password'))}${fld('🔒','Confirm PIN',pin('ap2','new-password'))}<button class="btn" type="submit" ${bw}>Create admin account</button></form><button class="btn o" ${bw} onclick="authS.mode='join';draw()">👥 Join existing shop (staff phone)</button>${canDrive()?`<button class="btn o" ${bw} onclick="driveRestore()">☁️ Restore from Google Drive</button>`:''}${canPick()?`<div style="text-align:center;margin-top:12px"><a href="#" onclick="Android.pickFile();return false">Restore from a backup file</a></div>`:''}`);
+  if(authS.mode==='join')return wrap('Join your shop','Paste the sync code from the admin phone (Settings → Cloud sync → Staff phone code).',`<label>Sync code<textarea id="jc" rows="5" placeholder="Paste code here"></textarea></label><button class="btn" ${bw} onclick="joinShop()">Connect to shop</button><div style="text-align:center;margin-top:12px"><a href="#" onclick="authS.mode='';draw();return false">← Back</a></div>`);
   if(authS.mode==='rec')return wrap('Reset admin PIN','Enter your recovery code and choose a new PIN.',`<form class="af" onsubmit="event.preventDefault();recoverPin()">${fld('🔑','Recovery code','<input id="rc1" inputmode="numeric" placeholder="8-digit code">')}${fld('🔒','New PIN',pin('rp1','new-password'))}<button class="btn" type="submit" ${bw}>Reset PIN</button></form><div style="text-align:center;margin-top:12px"><a href="#" onclick="authS.mode='';draw();return false">← Back to login</a></div>`);
   if(authS.mode==='signup')return wrap('Create account','The admin must approve your account before you can use the app.',`<form class="af" onsubmit="event.preventDefault();createAccount()" autocomplete="on">${fld('🙍','Your name','<input id="sn1" autocomplete="name">')}${fld('📱','Phone number or Gmail (used to login)','<input id="sl1" name="username" autocomplete="username" placeholder="01XXXXXXXXX or you@gmail.com">')}${fld('🔒','PIN',pin('sp1','new-password'))}${fld('🔒','Confirm PIN',pin('sp2','new-password'))}<button class="btn" type="submit" ${bw}>Create account</button></form><div style="text-align:center;margin-top:12px"><a href="#" onclick="authS.mode='';draw();return false">← Back to login</a></div>`);
-  return wrap('Welcome back','Login to continue',`<form class="af" onsubmit="event.preventDefault();doLogin()" autocomplete="on">${fld('📱','Phone, Gmail or name',`<input id="lu" name="username" autocomplete="username" value="${esc(authS.last||'')}" placeholder="01XXXXXXXXX or you@gmail.com">`)}${fld('🔒','PIN',pin('lp','current-password'))}<button class="btn" type="submit" ${bw}>Login</button></form><div class="bar" style="justify-content:space-between;margin:16px 0 0"><a href="#" onclick="authS.mode='rec';draw();return false">Forgot admin PIN?</a><a href="#" onclick="authS.mode='signup';draw();return false">Create account</a></div>`);
+  const role=getRole(),seg=`<div class="seg"><button type="button" class="${role==='staff'?'on':''}" onclick="setRole('staff')">👤 Staff</button><button type="button" class="${role==='admin'?'on':''}" onclick="setRole('admin')">🛡️ Admin</button></div>`;
+  return wrap(role==='admin'?'Admin login':'Staff login',role==='admin'?'Owner access to everything.':'Use the phone/Gmail and PIN your admin approved.',`${seg}<form class="af" onsubmit="event.preventDefault();doLogin()" autocomplete="on">${fld('📱','Phone, Gmail or name',`<input id="lu" name="username" autocomplete="username" value="${esc(authS.last||'')}" placeholder="01XXXXXXXXX or you@gmail.com">`)}${fld('🔒','PIN',pin('lp','current-password'))}<button class="btn" type="submit" ${bw}>Login</button></form><div class="bar" style="justify-content:center;margin:16px 0 0">${role==='admin'?`<a href="#" onclick="authS.mode='rec';draw();return false">Forgot admin PIN?</a>`:`<a href="#" onclick="authS.mode='signup';draw();return false">New staff? Create account</a>`}</div>`);
 }
 function setupAdmin(){
   const n=val('an1').trim(),l=normLogin(val('al1')),p=val('ap1');
@@ -282,6 +285,8 @@ function doLogin(){
   if(Date.now()<authS.until)return toast('Too many tries. Wait '+Math.ceil((authS.until-Date.now())/1000)+'s');
   const id=val('lu'),u=findUser(id);authS.last=id;
   if(u&&hp(val('lp'),u.salt)===u.h){
+    const rl=getRole();if(rl==='admin'&&u.role!=='admin'){const e=$('lp');if(e)e.value='';return toast('This is a staff account. Use the Staff tab')}
+    if(rl==='staff'&&u.role==='admin'){const e=$('lp');if(e)e.value='';return toast('This is an admin account. Use the Admin tab')}
     if(u.status==='pending'){const e=$('lp');if(e)e.value='';return toast('Your account is waiting for admin approval')}
     cur=u;view='dash';authS.tries=0;idle=Date.now();if(u.role!=='admin')notify('login',u.name+' logged in','admin');checkDue();commitPw();draw();
   }else{
@@ -372,6 +377,7 @@ function applySet(){const e=$('shn');if(e)e.textContent=db.set.shop;const a=$('s
 V.settings=()=>`<div class="card"><h2>Shop details</h2><div class="bar" style="margin:0 0 10px;align-items:center"><span>${db.set.logo?`<img src="${db.set.logo}" style="width:56px;height:56px;border-radius:14px;object-fit:cover">`:'<span style="font-size:34px">📱</span>'}</span><button class="btn o s" onclick="pickPhoto('shop')">Change shop logo</button>${db.set.logo?`<button class="btn g s" onclick="delPhoto('shop')">Remove</button>`:''}</div><div class="f"><label class="full">Shop name<input id="s1" value="${esc(db.set.shop)}"></label><label class="full">Address<input id="s2" value="${esc(db.set.addr)}"></label><label>Phone<input id="s3" type="tel" value="${esc(db.set.tel)}"></label></div></div>
   <div class="card"><h2>Preferences</h2><div class="f"><label>Low-stock alert (pcs or less)<input id="s4" type="number" min="0" value="${db.set.low}"></label><label>Auto-lock after (minutes)<input id="s5" type="number" min="1" value="${db.set.lock}"></label><label>Default installment months<input id="s6" type="number" min="1" max="36" value="${db.set.months}"></label></div><div style="margin-top:10px"><button class="btn" onclick="saveSet()">Save settings</button></div></div>
   <div class="card"><h2>Accounts</h2>${ACCS.map((a,i)=>`<div class="bar" style="margin:0 0 8px"><label>Account ${i+1}<input id="ra${i}" value="${esc(a)}"></label><button class="btn o s" onclick="renAcc(${i})">Rename</button><button class="btn g s" onclick="delAccount(${i})">✕</button></div>`).join('')}<div class="bar" style="margin:8px 0 0"><label>New account<input id="na" placeholder="e.g. bKash"></label><button class="btn s" onclick="addAccount()">Add</button></div><small>An account can be removed only if it has no records.</small></div>
+  ${syncCard()}
   <div class="card"><h2>Google Drive auto backup</h2><div id="dstat">${dStatus()}</div><small>After connecting, every change is saved to your Google Drive automatically (about 15 seconds later and when the app closes). Needs internet. ${canDrive()?'':'Works only in the Android app.'}</small><div class="bar" style="margin:10px 0 0">${dm.on?`<button class="btn" onclick="driveManual()">Backup to Drive now</button><button class="btn o" onclick="driveRestore()">Restore from Drive</button><button class="btn g" onclick="driveOff()">Disconnect</button>`:`<button class="btn" onclick="driveConnect()">Connect Google Drive</button>`}</div></div>
   <div class="card"><h2>☁️ Backup & Restore</h2><small>Last backup: ${db.set.lastBackup?fmtT(db.set.lastBackup):'never'}. A backup saves everything in one file (${db.phones.length} phones, ${db.acc.length} accessories, ${db.sales.length} sales, ${db.txns.length} transactions, ${db.promos.length} promos, ${db.users.length} users, ${db.notes.length} notifications). After it is created, choose Google Drive or Gmail from the share menu.</small><div class="bar" style="margin:10px 0 0"><button class="btn" onclick="doBackup()">Backup now</button><button class="btn o" onclick="exportAll()">Export ALL data (Excel)</button>${canPick()?`<button class="btn o" onclick="Android.pickFile()">Restore / import file</button>`:`<label>Restore / import file<input type="file" accept=".json,.xlsx" onchange="webPick(this)"></label>`}</div></div>
   ${permCard()}
@@ -388,6 +394,7 @@ function renAcc(i){
   if(cur.role!=='admin')return;const n=val('ra'+i).trim(),o=ACCS[i];
   if(!n)return toast('Enter a name');if(n!==o&&ACCS.includes(n))return toast('Name already used');
   db.txns.forEach(t=>{if(t.acc===o)t.acc=n});db.sales.forEach(s=>{if(s.acc===o)s.acc=n;(s.pays||[]).forEach(p=>{if(p.acc===o)p.acc=n})});
+  if(db.set.accInfo&&db.set.accInfo[o]){db.set.accInfo[n]=db.set.accInfo[o];delete db.set.accInfo[o]}
   ACCS[i]=n;sf.acc=ACCS[3]||ACCS[0];toast('Renamed ✓');syncAcc();
 }
 function addAccount(){if(cur.role!=='admin')return;const n=val('na').trim();if(!n)return toast('Enter a name');if(ACCS.includes(n))return toast('Name already used');ACCS.push(n);syncAcc()}
@@ -499,6 +506,7 @@ async function exportAll(){
   sheet(wb,'Deleted sales',db.del.map(s=>({Date:s.date,Product:s.name,IMEI:s.imei,Total:s.total,Customer:s.cust,Phone:s.phone,'Sold by':s.by||'','Deleted on':s.delDate,'Deleted by':s.delBy})));
   sheet(wb,'Users',db.users.map(u=>({Name:u.name,Role:u.role,Permissions:u.role==='admin'?'All':PERMS.filter(p=>u.perms[p[0]]).map(p=>p[1]).join(', ')})));
   sheet(wb,'Notifications',db.notes.slice().reverse().map(n=>({Time:fmtT(n.ts),Type:n.type,Message:n.msg})));
+  sheet(wb,'Accounts',ACCS.map(a=>({Account:a,Type:ATYPE[accInfo(a).type||guessType(a)][1],Number:accInfo(a).no||'',Note:accInfo(a).note||'',Balance:bal(a)})));
   sheet(wb,'Costs',db.costs.map(c=>({Type:c.type,Details:c.title,Amount:c.amt,Repeat:REP[c.rep],Date:c.date})));
   await saveWb(wb,`all-data_${t}.xlsx`);
 }
@@ -689,6 +697,31 @@ function permCard(){return `<div class="card"><h2>📲 Device permissions</h2><d
 function permRefresh(){const e=$('perms');if(e)e.innerHTML=permHtml()}
 function onPermResult(){permRefresh()}
 
+const ATYPE={bank:['🏦','Bank'],mobile:['📲','Mobile banking'],cash:['💵','Cash'],card:['💳','Card'],other:['🔹','Other']};
+const accInfo=a=>(db.set.accInfo&&db.set.accInfo[a])||{};
+const guessType=a=>/cash/i.test(a)?'cash':/bank/i.test(a)?'bank':/bkash|nagad|rocket|palm|tecno|upay|pay/i.test(a)?'mobile':'other';
+let accEdit=-1;
+const accHint=a=>{const f=accInfo(a);return f.no?`<small style="color:var(--pr)">Customer pays to ${esc(f.no)}${f.note?' ('+esc(f.note)+')':''}</small>`:''};
+const accEditForm=(i,f,t)=>`<div class="f" style="margin:8px 0 12px"><label>Type<select id="aty${i}">${Object.keys(ATYPE).map(k=>`<option value="${k}"${k===t?' selected':''}>${ATYPE[k][1]}</option>`).join('')}</select></label><label>Number / account no.<input id="ano${i}" value="${esc(f.no||'')}" placeholder="01XXXXXXXXX"></label><label>Note (optional)<input id="anr${i}" value="${esc(f.note||'')}" placeholder="e.g. Personal, Merchant"></label></div><div class="bar" style="margin:0 0 8px"><button class="btn s" onclick="saveAccInfo(${i})">Save</button><button class="btn o s" onclick="accEdit=-1;draw()">Cancel</button></div>`;
+function payOptsCard(){
+  return `<div class="card"><h2>Payment options</h2><small>Where customers can pay you, and the balance of each account.</small>${ACCS.map((a,i)=>{const f=accInfo(a),t=f.type||guessType(a);
+    return `<div class="row"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:24px">${ATYPE[t][0]}</span><div><b>${esc(a)}</b><small>${ATYPE[t][1]}${f.no?' · '+esc(f.no):''}${f.note?' · '+esc(f.note):''}</small></div></div><div class="r"><b class="${bal(a)<0?'bad':''}">${M(bal(a))}</b><div style="margin-top:4px">${f.no?`<button class="btn o s" onclick="copyNo(${i})">Copy</button> `:''}${cur.role==='admin'?`<button class="btn o s" onclick="accEdit=${i};draw()">Edit</button>`:''}</div></div></div>${accEdit===i?accEditForm(i,f,t):''}`}).join('')}</div>`;
+}
+function saveAccInfo(i){
+  if(!cur||cur.role!=='admin')return;
+  db.set.accInfo=db.set.accInfo||{};db.set.accInfo[ACCS[i]]={type:val('aty'+i),no:val('ano'+i).trim(),note:val('anr'+i).trim()};
+  accEdit=-1;save();toast('Saved ✓');draw();
+}
+function copyNo(i){const n=accInfo(ACCS[i]).no||'';try{navigator.clipboard.writeText(n).then(()=>toast('Copied '+n),()=>toast(n))}catch(e){toast(n)}}
+const transferCard=()=>`<div class="card"><h2>Transfer between accounts</h2><div class="f"><label>From<select id="trf">${accOpts(ACCS[0])}</select></label><label>To<select id="trt">${accOpts(ACCS[1]||ACCS[0])}</select></label><label>Amount (৳)<input id="trm" type="number" min="1"></label><label>Note<input id="trn" placeholder="e.g. Cash deposited to bank"></label></div><div style="margin-top:10px"><button class="btn" onclick="doTransfer()">Transfer</button></div></div>`;
+function doTransfer(){
+  if(!can('accounts'))return toast('Not allowed');
+  const f=val('trf'),t=val('trt'),a=+val('trm'),n=val('trn').trim();
+  if(f===t)return toast('Choose two different accounts');if(!(a>0))return toast('Enter an amount');
+  txn(f,'out',a,'Transfer to '+t+(n?' – '+n:''),'transfer');txn(t,'in',a,'Transfer from '+f+(n?' – '+n:''),'transfer');
+  notify('stock',cur.name+' moved '+M(a)+' from '+f+' to '+t,'admin');save();toast('Transferred ✓');draw();
+}
+
 let hd=today(),act=null;
 V.hist=()=>{
   const L=db.sales.filter(s=>!hd||s.date===hd).slice().reverse();
@@ -802,9 +835,9 @@ function payInst(id){if(!can('inst'))return toast('Not allowed');
 
 V.accounts=()=>{
   const T=db.txns.slice().reverse().slice(0,40);
-  return `<div class="grid" style="margin-bottom:12px">${ACCS.map(a=>`<div class="card"><div class="k">${a}</div><div class="v ${bal(a)<0?'bad':''}">${M(bal(a))}</div></div>`).join('')}</div>
-  <div class="card"><h2>Add entry (opening balance, deposit, expense…)</h2><div class="f">
-  <label>Account<select id="ta">${accOpts('')}</select></label><label>Type<select id="tt"><option value="in">Money in</option><option value="out">Money out</option></select></label>
+  return `${payOptsCard()}${transferCard()}
+  <div class="card"><h2>Receive or pay money (opening balance, deposit, expense…)</h2><div class="f">
+  <label>Account<select id="ta">${accOpts('')}</select></label><label>Type<select id="tt"><option value="in">Money in (received)</option><option value="out">Money out (paid)</option></select></label>
   <label>Amount (৳)<input id="tm" type="number" min="1"></label><label>Note<input id="tn" placeholder="Opening balance"></label></div>
   <div style="margin-top:10px"><button class="btn" onclick="addTxn()">Save entry</button></div></div>
   <div class="card"><h2>Export to Excel</h2><div class="bar"><label>From<input type="date" value="${ex.from}" onchange="ex.from=this.value"></label><label>To<input type="date" value="${ex.to}" onchange="ex.to=this.value"></label><button class="btn" onclick="exportX()">⬇ Export .xlsx</button></div></div>
@@ -825,5 +858,134 @@ async function exportX(){if(!can('accounts'))return toast('Not allowed');
     else{XLSX.writeFile(wb,fn);toast('Exported ✓')}
   }catch(e){if(!e||e.code!=='declined')toast('Export failed')}
 }
+let sy={};try{sy=JSON.parse(localStorage.getItem('tecno_sync')||'{}')}catch(e){}
+sy.h=sy.h||{};sy.u=sy.u||{};
+const saveSy=()=>{try{localStorage.setItem('tecno_sync',JSON.stringify(sy))}catch(e){}};
+const COLS=['phones','acc','promos','sales','txns','users','notes','del','costs','msgs'];
+let fsr=null,unsubs=[],sT=null,sSt='off',sLast=0,sErr='',sdT=null;
+const hh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h.toString(36)+s.length};
+const sRef=()=>fsr.collection('shop').doc('main');
+const syncOn=()=>!!(sy.on&&sy.cfg);
+const persistLocal=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
+const syncLabel=()=>!syncOn()?'☁️ Sync off':sSt==='online'?'☁️ Synced':sSt==='connecting'?'☁️ Connecting…':'⚠️ Sync problem'+(sErr?' ('+esc(sErr)+')':'');
+const sUi=()=>{const e=$('sstat');if(e)e.innerHTML=syncLabel()};
+function schedDraw(){clearTimeout(sdT);sdT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){schedDraw();return}draw()},400)}
+function loadFb(){return new Promise((res,rej)=>{if(window.firebase&&firebase.firestore)return res();const u=['app','auth','firestore'].map(n=>'https://www.gstatic.com/firebasejs/10.12.2/firebase-'+n+'-compat.js');let i=0;const next=()=>{if(i>=u.length)return res();const s=document.createElement('script');s.src=u[i++];s.onload=next;s.onerror=()=>rej(new Error('No internet'));document.head.appendChild(s)};next()})}
+function syncSoon(){if(!syncOn()||!fsr||!sy.init)return;clearTimeout(sT);sT=setTimeout(syncPush,1500)}
+function syncPush(){
+  if(!syncOn()||!fsr||!sy.init)return;
+  const ops=[],now=Date.now();
+  COLS.forEach(c=>{
+    const hm=sy.h[c]=sy.h[c]||{},um=sy.u[c]=sy.u[c]||{},seen={};
+    (db[c]||[]).forEach(r=>{seen[r.id]=1;const x=hh(JSON.stringify(r));if(hm[r.id]!==x){hm[r.id]=x;um[r.id]=now;ops.push({c,id:r.id,d:Object.assign({},r,{_u:now})})}});
+    Object.keys(hm).forEach(id=>{if(!seen[id]){delete hm[id];um[id]=now;ops.push({c,id,d:{_del:true,_u:now}})}});
+  });
+  ['set','rec'].forEach(k=>{const x=hh(JSON.stringify(db[k]||null));if(sy.h['_'+k]!==x){sy.h['_'+k]=x;sy.u['_'+k]=now;ops.push({c:'meta',id:k,d:{v:db[k]||null,_u:now}})}});
+  if(!ops.length)return;
+  saveSy();
+  for(let i=0;i<ops.length;i+=400){
+    const part=ops.slice(i,i+400),b=fsr.batch();
+    part.forEach(o=>b.set(sRef().collection(o.c).doc(o.id),o.d));
+    b.commit().then(()=>{sLast=Date.now();sSt='online';sUi()}).catch(e=>{
+      sSt='error';sErr=String((e&&e.code)||'write failed').slice(0,40);
+      part.forEach(o=>{if(o.c==='meta')delete sy.h['_'+o.id];else if(o.d._del)sy.h[o.c][o.id]='x';else delete sy.h[o.c][o.id]});
+      saveSy();sUi();setTimeout(syncSoon,15000);
+    });
+  }
+}
+function applyRemote(c,id,d){
+  const um=sy.u[c]=sy.u[c]||{},hm=sy.h[c]=sy.h[c]||{};
+  if((um[id]||0)>=d._u)return false;
+  const arr=db[c],i=arr.findIndex(r=>r.id===id);
+  if(d._del){if(i>=0)arr.splice(i,1);delete hm[id]}
+  else{const r=Object.assign({},d);delete r._u;if(i>=0)arr[i]=r;else arr.push(r);hm[id]=hh(JSON.stringify(r))}
+  um[id]=d._u;return true;
+}
+function applyMeta(id,d,force){
+  const k='_'+id;
+  if(!force&&(sy.u[k]||0)>=d._u)return false;
+  if(id==='set'&&d.v){db.set=d.v;ACCS.length=0;ACCS.push(...(db.set.accs||['BRAC Bank','Tecno Virtual Account','PalmPay','Cash On Hand']))}
+  else if(id==='rec')db.rec=d.v||undefined;
+  sy.h[k]=hh(JSON.stringify(db[id]||null));sy.u[k]=d._u;return true;
+}
+function remoteDone(){
+  persistLocal();saveSy();
+  if(cur){const u=db.users.find(x=>x.id===cur.id);cur=u||null}
+  schedDraw();
+}
+function attach(){
+  unsubs.forEach(f=>f());unsubs=[];
+  COLS.forEach(c=>unsubs.push(sRef().collection(c).onSnapshot(s=>{let ch=false;s.docChanges().forEach(x=>{if(x.type==='removed'||x.doc.metadata.hasPendingWrites)return;if(applyRemote(c,x.doc.id,x.doc.data()))ch=true});if(ch)remoteDone()},e=>{sSt='error';sErr=String(e&&e.code||'').slice(0,40);sUi()})));
+  unsubs.push(sRef().collection('meta').onSnapshot(s=>{let ch=false;s.docChanges().forEach(x=>{if(x.type==='removed'||x.doc.metadata.hasPendingWrites)return;if(applyMeta(x.doc.id,x.doc.data()))ch=true});if(ch)remoteDone()}));
+}
+async function syncInit(mode){
+  const r=sRef(),res=await Promise.all([r.collection('meta').get(),...COLS.map(c=>r.collection(c).get())]),metaS=res[0],snaps=res.slice(1);
+  const cloudHas=metaS.size>0||snaps.some(s=>s.size>0),localHas=db.phones.length||db.sales.length||db.txns.length||db.users.length;
+  if(cloudHas){
+    if(localHas&&mode!=='replace'&&!confirm('This shop already has data in the cloud. Replace the data on this phone with the cloud data?')){sy.on=false;saveSy();throw new Error('Cancelled')}
+    sy.h={};sy.u={};
+    COLS.forEach((c,i)=>{db[c]=[];sy.h[c]={};sy.u[c]={};snaps[i].forEach(d=>{const x=d.data();sy.u[c][d.id]=x._u;if(x._del)return;const rec=Object.assign({},x);delete rec._u;db[c].push(rec);sy.h[c][d.id]=hh(JSON.stringify(rec))})});
+    metaS.forEach(d=>applyMeta(d.id,d.data(),true));
+    if(cur){const u=db.users.find(x=>x.id===cur.id);cur=u||null}
+    persistLocal();
+  }else{sy.h={};sy.u={}}
+  sy.init=true;saveSy();
+  if(!cloudHas)syncPush();
+}
+async function syncStart(mode){
+  if(!syncOn())return;
+  sSt='connecting';sErr='';sUi();
+  try{
+    await loadFb();
+    if(!firebase.apps.length)firebase.initializeApp(sy.cfg);
+    await firebase.auth().signInWithEmailAndPassword(sy.email,sy.pass);
+    if(!fsr){fsr=firebase.firestore();try{fsr.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}try{await fsr.enablePersistence({synchronizeTabs:false})}catch(e){}}
+    if(!sy.init)await syncInit(mode);
+    attach();sSt='online';sLast=Date.now();syncSoon();
+  }catch(e){
+    sSt='error';sErr=String((e&&e.code)||e&&e.message||e).replace('auth/','').slice(0,40);
+    if(sErr!=='Cancelled'&&syncOn())setTimeout(()=>{if(sSt==='error')syncStart()},30000);
+  }
+  sUi();if(cur||!db.users.length)schedDraw();
+}
+function syncOff(){if(!cur||cur.role!=='admin')return;sy.on=false;sy.init=false;saveSy();unsubs.forEach(f=>f());unsubs=[];sSt='off';draw()}
+function syncCfg(txt){
+  const g=k=>{const m=new RegExp(k+'\\s*[:=]\\s*["\\x27]([^"\\x27]+)["\\x27]').exec(txt);return m?m[1]:''};
+  const c={apiKey:g('apiKey'),authDomain:g('authDomain'),projectId:g('projectId'),storageBucket:g('storageBucket'),messagingSenderId:g('messagingSenderId'),appId:g('appId')};
+  return c.apiKey&&c.projectId&&c.appId?c:null;
+}
+async function syncConnect(){
+  if(!cur||cur.role!=='admin')return toast('Admin only');
+  const cfg=syncCfg(val('fcfg')),em=val('fem').trim(),pw=val('fpw');
+  if(!cfg)return toast('Paste the Firebase config (apiKey, projectId, appId)');
+  if(!em||!pw)return toast('Enter the shop sync email and password');
+  sy={cfg,email:em,pass:pw,on:true,init:false,h:{},u:{}};saveSy();
+  toast('Connecting…');await syncStart('ask');
+  if(sSt==='online')toast('Cloud sync connected ✓');else if(sErr!=='Cancelled')toast('Could not connect: '+sErr);
+  draw();
+}
+function showCode(){
+  if(!cur||cur.role!=='admin')return;
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify({c:sy.cfg,e:sy.email,p:sy.pass}))));
+  $('scode').innerHTML=`<small style="display:block;margin:10px 0 4px">Send this code privately to the staff phone. It contains the shop sync password.</small><textarea readonly rows="4" onclick="this.select()">${code}</textarea>`;
+}
+async function joinShop(){
+  let o;try{o=JSON.parse(decodeURIComponent(escape(atob(val('jc').trim()))))}catch(e){return toast('This sync code is not valid')}
+  if(!o||!o.c||!o.e||!o.p)return toast('This sync code is not valid');
+  sy={cfg:o.c,email:o.e,pass:o.p,on:true,init:false,h:{},u:{}};saveSy();
+  toast('Connecting…');await syncStart('replace');
+  if(sSt==='online'&&db.users.length){authS.mode='';toast('Connected ✓ Login now');draw()}
+  else if(sSt==='online')toast('Connected, but no accounts found in the cloud yet');
+  else toast('Could not connect: '+sErr);
+}
+function syncCard(){
+  const st=`<div id="sstat">${syncLabel()}</div>`;
+  if(!syncOn())return `<div class="card"><h2>☁️ Cloud sync (many phones)</h2>${st}<small>Keeps every phone in sync. Needs a free Firebase project. Paste its config and the shop login you created.</small><div class="f" style="grid-template-columns:1fr;margin-top:10px"><label>Firebase config (paste)<textarea id="fcfg" rows="5" placeholder='apiKey: "…", projectId: "…", appId: "…"'></textarea></label><label>Shop sync email<input id="fem" type="email" autocomplete="off"></label><label>Shop sync password<input id="fpw" type="password" autocomplete="new-password"></label></div><div style="margin-top:10px"><button class="btn" onclick="syncConnect()">Connect & sync</button></div></div>`;
+  return `<div class="card"><h2>☁️ Cloud sync</h2>${st}<small>${sLast?'Last sync: '+fmtT(sLast)+'. ':''}Changes appear on all connected phones within seconds. Without internet, changes wait and sync later.</small><div class="bar" style="margin:10px 0 0"><button class="btn" onclick="syncStart()">Sync now</button><button class="btn o" onclick="showCode()">Staff phone code</button><button class="btn g" onclick="syncOff()">Disconnect</button></div><div id="scode"></div></div>`;
+}
+const getRole=()=>{let r=authS.role;if(!r){try{r=localStorage.getItem('tecno_role')}catch(e){}}return r==='admin'?'admin':'staff'};
+function setRole(r){authS.role=r;try{localStorage.setItem('tecno_role',r)}catch(e){}const e=$('lu');if(e)authS.last=e.value;draw()}
+addEventListener('online',()=>{if(syncOn()&&sSt!=='online')syncStart()});
+if(syncOn())syncStart();
 draw();
 </script></body></html>
