@@ -71,6 +71,14 @@ body.auth header,body.auth .bnav{display:none}body.auth{padding-bottom:0}body.au
 .ac h2{font-size:21px;margin:0 0 4px}.ac p{margin:0 0 16px;color:var(--mu);font-size:13px}.ac label{margin-bottom:12px}.ac a{color:var(--pr);font-weight:600;font-size:13px}
 .af{display:block}.fi{position:relative}.fi>span{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px}.fi input{padding-left:42px}.fi .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;padding:6px}
 .seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:14px}.seg button{flex:1;border:0;background:none;padding:10px;border-radius:11px;font:600 14px system-ui;color:var(--mu);cursor:pointer}.seg button.on{background:var(--card);color:var(--pr);box-shadow:var(--sh)}
+.lbl{font-size:12px;color:var(--mu);font-weight:700;letter-spacing:.03em;margin:14px 0 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:10px 14px;font:600 14px system-ui;cursor:pointer}
+.chip b{margin-left:6px;background:var(--bg);border-radius:8px;padding:1px 7px;font-size:12px;color:var(--mu)}.chip.on{background:var(--pr);color:var(--pt);border-color:var(--pr)}.chip.on b{background:rgba(255,255,255,.25);color:inherit}
+.psel{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--pr) 14%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--pr) 30%,transparent)}.psel b{display:block;font-size:16px}.psel small{color:var(--mu)}.psel.off{justify-content:center;border-style:dashed;background:none}
+.stp{display:flex;align-items:center;gap:10px}.stp button{width:36px;height:36px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;cursor:pointer}.stp b{font-size:18px;min-width:22px;text-align:center;display:inline!important}
+.stp3{display:flex;align-items:center;gap:10px;margin-bottom:12px}.stp3 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--pr);color:var(--pt);display:grid;place-items:center;font:700 13px system-ui}.stp3 h2{margin:0}
+.sellw{padding-bottom:92px}.sumbar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:20px;background:var(--card);box-shadow:0 8px 30px rgba(40,50,110,.28);border:1px solid var(--bd)}.sumbar b{display:block;font-size:20px}.sumbar small{color:var(--mu)}
 </style></head>
 <body>
 <header><button class="ib" onclick="openDrawer()" aria-label="Menu">☰</button><div class="brand"><span id="shl"><svg width="40" height="40" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#5b4bf0"/><rect x="15" y="8" width="18" height="32" rx="4" fill="#fff"/><rect x="18" y="12" width="12" height="20" rx="1.5" fill="#5b4bf0"/><rect x="22.5" y="35" width="3" height="1.5" rx=".7" fill="#5b4bf0"/></svg></span><div><b id="shn">TECNO Official Showroom by TECH Hub</b><small id="sha">Bazar Road, Beside The One Bank, Sadar Lakshmipur</small></div></div><small id="dt" style="display:none"></small><button class="ib" onclick="go('notes')" aria-label="Notifications">🔔<span id="bdot"></span></button><button class="ib" id="hav" onclick="go('profile')" aria-label="Profile"></button></header>
@@ -131,26 +139,24 @@ function models(){const m={};db.phones.forEach(p=>{const k=mkey(p);(m[k]=m[k]||{
 const findItem=id=>db.phones.find(p=>p.id===id)||db.acc.find(a=>a.id===id);
 
 V.sell=()=>{
-  const ms=models().filter(m=>m.list.some(p=>p.status==='in')),ac=db.acc.filter(a=>a.qty>0);
-  const cur=ms.find(m=>m.key===sf.model);
-  const imeis=cur?cur.list.filter(p=>p.status==='in').map(p=>[p.id,p.imei]):[];
-  const g=calc();
-  return `<div class="card"><h2>New sale</h2><div class="f">
-  <label>Type<select onchange="sf.kind=this.value;sf.item='';sf.price='';sf.model='';draw()"><option value="phone"${sf.kind==='phone'?' selected':''}>Mobile phone</option><option value="acc"${sf.kind==='acc'?' selected':''}>Accessory</option></select></label>
-  ${sf.kind==='phone'?`<label class="full">Find by IMEI (scan or type)<div style="display:flex;gap:6px"><input id="si" inputmode="numeric" placeholder="IMEI" onchange="imeiPick(this.value)">${canScan()?`<button class="btn o" onclick="scanGo('sell')">📷</button>`:''}</div></label>
-  <label>Model<select onchange="setModel(this.value)"><option value="">— select —</option>${opts(ms.map(m=>[m.key,m.name+' ('+m.list.filter(p=>p.status==='in').length+')']),sf.model)}</select></label>
-  <label>IMEI<select onchange="pick(this.value)"><option value="">— select —</option>${opts(imeis,sf.item)}</select></label>`
-  :`<label class="full">Product<select onchange="pick(this.value)"><option value="">— select —</option>${opts(ac.map(a=>[a.id,a.name+' ('+a.qty+' in stock)']),sf.item)}</select></label>
-  <label>Quantity<input type="number" min="1" value="${sf.qty}" onchange="sset('qty',this.value);draw()"></label>`}
-  <label>Unit price (৳)<input type="number" min="0" value="${sf.price}"${can('price')?'':' disabled'} onchange="sset('price',this.value);draw()"></label>
-  <label>Promo offer<select onchange="sset('promo',this.value);draw()"><option value="">None</option>${opts(db.promos.filter(p=>p.on).map(p=>[p.id,p.name+' ('+(p.type==='pct'?p.val+'%':M(p.val))+')']),sf.promo)}</select></label>
-  <label>Customer name<input value="${esc(sf.cust)}" onchange="sset('cust',this.value)"></label>
-  <label>Customer number<input type="tel" value="${esc(sf.phone)}" onchange="sset('phone',this.value)"></label>
-  <label>Payment<select onchange="sset('pay',this.value);draw()"><option value="full"${sf.pay==='full'?' selected':''}>Full payment</option><option value="inst"${sf.pay==='inst'?' selected':''}>Installment</option></select></label>
-  ${sf.pay==='inst'?`<label>Months<input type="number" min="1" max="36" value="${sf.months}" onchange="sset('months',this.value);draw()"></label>`:''}
-  <div class="full">${payBox(g)}</div></div>
-  <div class="row" style="margin-top:10px"><div><small>Discount ${M(g.disc)}</small><b style="font-size:20px">Total ${M(g.total)}</b>${sf.pay==='inst'?`<small>Balance ${M(g.total-g.down)} · ${M(g.monthly)}/month</small>`:''}</div><button class="btn" onclick="sell()">Complete sale</button></div></div>`;
+  const ms=models().filter(m=>m.list.some(p=>p.status==='in')),ac=db.acc.filter(a=>a.qty>0),g=calc(),inst=sf.pay==='inst';
+  const cm=ms.find(m=>m.key===sf.model),imeis=cm?cm.list.filter(p=>p.status==='in'):[],it=findItem(sf.item);
+  const chip=(on,fn,t,sub)=>`<button class="chip${on?' on':''}" onclick="${fn}">${t}${sub!==undefined?` <b>${sub}</b>`:''}</button>`;
+  const prod=sf.kind==='phone'?`<label>Find by IMEI (scan or type)<div style="display:flex;gap:6px"><input id="si" inputmode="numeric" placeholder="IMEI" onchange="imeiPick(this.value)">${canScan()?`<button class="btn o" onclick="scanGo('sell')">📷</button>`:''}</div></label>
+    <div class="lbl">Model</div><div class="chips">${ms.length?ms.map(m=>chip(m.key===sf.model,`setModel('${m.key}')`,esc(m.name),m.list.filter(p=>p.status==='in').length)).join(''):'<small>No phones in stock</small>'}</div>
+    ${cm?`<div class="lbl">IMEI (tap to choose)</div><div class="chips">${imeis.map(p=>chip(p.id===sf.item,`pick('${p.id}')`,'…'+esc(p.imei.slice(-6)))).join('')}</div>`:''}`
+    :`<div class="lbl">Accessory</div><div class="chips">${ac.length?ac.map(a=>chip(a.id===sf.item,`pick('${a.id}')`,esc(a.name),a.qty)).join(''):'<small>No accessories in stock</small>'}</div>`;
+  const sel=it?`<div class="psel"><div><b>${esc(sf.kind==='phone'?it.brand+' '+it.model:it.name)}</b><small>${it.imei?'IMEI '+esc(it.imei):'In stock: '+it.qty}</small></div>${sf.kind==='acc'?`<div class="stp"><button onclick="qtyStep(-1)">−</button><b>${sf.qty}</b><button onclick="qtyStep(1)">+</button></div>`:''}</div>`:'<div class="psel off"><small>Choose a product above</small></div>';
+  const kb=(k,l)=>`<button class="${sf.kind===k?'on':''}" onclick="sf.kind='${k}';sf.item='';sf.price='';sf.model='';draw()">${l}</button>`,pb=(k,l)=>`<button class="${sf.pay===k?'on':''}" onclick="sset('pay','${k}');draw()">${l}</button>`;
+  return `<div class="sellw">
+  <div class="card"><div class="stp3"><i>1</i><h2>Product</h2></div><div class="seg">${kb('phone','📱 Phone')}${kb('acc','🎧 Accessory')}</div>${prod}${sel}
+   <div class="f" style="margin-top:12px"><label>Unit price (৳)<input type="number" min="0" value="${sf.price}"${can('price')?'':' disabled'} onchange="sset('price',this.value);draw()"></label><label>Promo offer<select onchange="sset('promo',this.value);draw()"><option value="">None</option>${opts(db.promos.filter(p=>p.on).map(p=>[p.id,p.name+' ('+(p.type==='pct'?p.val+'%':M(p.val))+')']),sf.promo)}</select></label></div></div>
+  <div class="card"><div class="stp3"><i>2</i><h2>Customer</h2></div><div class="f"><label>Name<input value="${esc(sf.cust)}" onchange="sset('cust',this.value)"></label><label>Phone number<input type="tel" value="${esc(sf.phone)}" onchange="sset('phone',this.value)"></label></div></div>
+  <div class="card"><div class="stp3"><i>3</i><h2>Payment</h2></div><div class="seg">${pb('full','💵 Full payment')}${pb('inst','🗓️ Installment')}</div>
+   ${inst?`<div class="f" style="margin-bottom:10px"><label>Months<input type="number" min="1" max="36" value="${sf.months}" onchange="sset('months',this.value);draw()"></label></div>`:''}${payBox(g)}</div>
+  <div class="sumbar"><div><small>${g.disc?'Discount '+M(g.disc)+' · ':''}${inst?'Balance '+M(g.total-g.down)+' · '+M(g.monthly)+'/month':'Total payable'}</small><b>${M(g.total)}</b></div><button class="btn" onclick="sell()">Complete sale ✓</button></div></div>`;
 };
+function qtyStep(d){sf.qty=Math.max(1,(+sf.qty||1)+d);draw()}
 function sset(k,v){sf[k]=v}
 function setModel(k){sf.model=k;const m=models().find(x=>x.key===k),p=m&&m.list.find(x=>x.status==='in');sf.item=p?p.id:'';sf.price=p?p.price:'';draw()}
 function pick(id){sf.item=id;const it=findItem(id);sf.price=it?it.price:'';draw()}
@@ -189,13 +195,13 @@ function onScanEnd(){scanT=''}
 function onScanFail(m){scanT='';toast('Scan failed'+(m?': '+m:''))}
 function onScan(raw){
   const m=String(raw).match(/\d{15}/),code=m?m[0]:String(raw).trim(),t=scanT;
-  if(t==='stock'){
-    const ta=$('pi');if(!ta){scanT='';return}
+  if(t==='stock'||t==='shelf'){
+    const id=t==='stock'?'pi':'sai',ta=$(id);if(!ta){scanT='';return}
     if(!/^\d{15}$/.test(code)){toast('Not an IMEI: '+code);return Android.scan()}
-    if(db.phones.some(p=>p.imei===code)||parseI().ok.includes(code))toast('Already added: '+code);
+    if(db.phones.some(p=>p.imei===code)||parseI(id).ok.includes(code))toast('Already added: '+code);
     else ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+code;
-    imeiChk();
-    if($('pi')&&val('pi').trim())Android.scan();else scanT='';
+    if(t==='stock')imeiChk();else saChk();
+    if($(id)&&val(id).trim())Android.scan();else scanT='';
   }else if(t==='sell'){scanT='';imeiPick(code)}
   else if(t==='search'){scanT='';q=code;const e=$('qs');if(e)e.value=code;list()}
   else if(t==='check'){scanT='';const e=$('ck');if(e)e.value=code;checkImei(code)}
@@ -754,6 +760,33 @@ function adjSplits(s,d){
   return out;
 }
 
+let shelfAdd='';
+const modelOpts=()=>models().map(m=>`<option value="${m.key}">${esc(m.name)} (${m.list.filter(p=>p.status==='in').length} in stock)</option>`).join('');
+function pickModel(k){
+  const set=(id,v)=>{const e=$(id);if(e)e.value=v};
+  if(!k){set('pb','');set('pm','');return}
+  const m=models().find(x=>x.key===k);if(!m)return;const l=m.list[m.list.length-1];
+  set('pb',l.brand);set('pm',l.model);set('pc',l.cost||'');set('ps',l.price||'');set('pu',l.supplier||'');
+  const t=$('pi');if(t&&t.focus)t.focus();
+}
+const quickBar=()=>(!can('stockin')||!models().length)?'':`<div class="lbl" style="margin-top:0">Quick add stock — tap a model</div><div class="chips" style="margin-bottom:12px">${models().map(m=>`<button class="chip${shelfAdd===m.key?' on':''}" onclick="quickAdd('${m.key}')">${esc(m.name)} <b>${m.list.filter(p=>p.status==='in').length}</b></button>`).join('')}<button class="chip" onclick="newModel()">➕ New model</button></div>`;
+function quickAdd(k){shelfAdd=k;q='';draw();setTimeout(()=>{const e=$('sai');if(e&&e.scrollIntoView){e.scrollIntoView({block:'center'});e.focus()}},60)}
+function newModel(){shelfAdd='';draw();setTimeout(()=>{const e=$('pb');if(e&&e.scrollIntoView){e.scrollIntoView({block:'center'});e.focus()}},60)}
+function openAdd(k){shelfAdd=shelfAdd===k?'':k;list();setTimeout(()=>{const e=$('sai');if(e&&e.focus)e.focus()},60)}
+const addPanel=m=>{const l=m.list[m.list.length-1];return `<div style="border:1px solid var(--pr);border-radius:16px;padding:12px;margin:0 0 10px"><b>${esc(m.name)}</b><small style="display:block;margin-bottom:8px;color:var(--mu)">Paste or scan IMEIs. They join the existing stock of this model.</small><div class="f"><label>Cost each (৳)<input id="sac" type="number" min="0" value="${l.cost||''}"></label><label>Selling price (৳)<input id="sap" type="number" min="0" value="${l.price||''}"></label><label>Paid from<select id="saa"><option value="">Don’t record</option>${accOpts('')}</select></label><label class="full">IMEI list — one per line<textarea id="sai" rows="5" oninput="saChk()" placeholder="123456789012345"></textarea></label></div><div class="row" style="border:0"><small id="sachk">0 IMEI</small><div style="display:flex;gap:6px">${scanBtn('shelf')}<button class="btn" onclick="addToModel('${m.key}')">Add</button></div></div></div>`};
+function saChk(){const r=parseI('sai'),e=$('sachk');if(!e)return;e.innerHTML=`<b class="${r.bad||r.dup||r.ex.length?'bad':'ok'}">${r.ok.length} valid IMEI</b>${r.bad?` · ${r.bad} invalid`:''}${r.dup?` · ${r.dup} repeated`:''}${r.ex.length?` · ${r.ex.length} already in stock`:''}`}
+function addToModel(k){
+  if(!can('stockin'))return toast('Not allowed');
+  const m=models().find(x=>x.key===k);if(!m)return;const l=m.list[m.list.length-1],r=parseI('sai');
+  if(!r.ok.length)return toast('Enter IMEI numbers');
+  if(r.bad||r.dup||r.ex.length)return toast('Fix invalid / repeated / existing IMEI first');
+  const cost=+val('sac')||0,price=+val('sap')||0,a=val('saa');
+  r.ok.forEach(imei=>db.phones.push({id:uid(),brand:l.brand,model:l.model,imei,cost,price,supplier:l.supplier||'',date:today(),status:'in'}));
+  notify('stock',(cur?cur.name:'')+' added '+r.ok.length+' × '+m.name+' to stock','admin');
+  if(a)txn(a,'out',cost*r.ok.length,'Purchase: '+m.name+' ×'+r.ok.length,'purchase');
+  shelfAdd='';save();toast(r.ok.length+' phone(s) added to '+m.name+' ✓');draw();
+}
+
 let hd=today(),act=null;
 V.hist=()=>{
   const L=db.sales.filter(s=>!hd||s.date===hd).slice().reverse();
@@ -788,14 +821,15 @@ function doReturn(id){if(!can('hist'))return toast('Not allowed');
 }
 
 V.phones=()=>`${can('stockin')?`<div class="card"><h2>Purchase mobiles (many IMEI at once)</h2><div class="f">
+  <label class="full">Select model<select id="pms" onchange="pickModel(this.value)"><option value="">➕ New model (type below)</option>${modelOpts()}</select></label>
   <label>Brand<input id="pb" placeholder="Tecno"></label><label>Model<input id="pm" placeholder="Go 3"></label>
   <label>Quantity (auto-add)<input id="pq" type="number" min="1" placeholder="10" oninput="imeiChk()"></label>
   <label>Purchase price each (৳)<input id="pc" type="number" min="0"></label><label>Selling price (৳)<input id="ps" type="number" min="0"></label>
   <label>Supplier<input id="pu"></label><label>Paid from<select id="pa"><option value="">Don’t record</option>${accOpts('')}</select></label>
   <label class="full">IMEI list — one per line (paste or type)<textarea id="pi" rows="6" oninput="imeiChk()" placeholder="123456789012345"></textarea></label></div>
   <div class="row"><small id="ichk">0 IMEI</small><div style="display:flex;gap:6px">${scanBtn('stock')}<button class="btn" onclick="addPhones()">Add to stock</button></div></div></div>`:''}
-  <div class="card"><div class="bar"><label>Search model / IMEI<input id="qs" value="${esc(q)}" oninput="q=this.value;list()"></label>${scanBtn('search')}</div><div id="pl">${shelves()}</div></div>${stockCard()}`;
-function parseI(){const t=val('pi').split(/[\s,;]+/).filter(Boolean),ok=t.filter(x=>/^\d{15}$/.test(x)),u=[...new Set(ok)];
+  <div class="card">${quickBar()}<div class="bar"><label>Search model / IMEI<input id="qs" value="${esc(q)}" oninput="q=this.value;list()"></label>${scanBtn('search')}</div><div id="pl">${shelves()}</div></div>${stockCard()}`;
+function parseI(id){const t=val(id||'pi').split(/[\s,;]+/).filter(Boolean),ok=t.filter(x=>/^\d{15}$/.test(x)),u=[...new Set(ok)];
   return{n:t.length,ok:u,bad:t.length-ok.length,dup:ok.length-u.length,ex:u.filter(i=>db.phones.some(p=>p.imei===i))}}
 function imeiChk(){
   const r=parseI(),e=$('ichk');if(!e)return;
@@ -817,7 +851,8 @@ function shelves(){
   const ql=q.toLowerCase().trim();
   const S=models().map(m=>({m,L:m.list.filter(p=>!ql||(m.name+p.imei).toLowerCase().includes(ql))})).filter(x=>x.L.length);
   return S.length?S.map(({m,L})=>{const n=m.list.filter(p=>p.status==='in').length,pr=m.list[m.list.length-1].price;
-    return `<details class="shelf"${ql?' open':''}><summary><div><b>${esc(m.name)}</b><small>${m.list.length-n} sold · price ${M(pr)}</small></div><span class="tag ${n?'ok':'bad'}">${n} in stock</span></summary>
+    return `<details class="shelf"${(ql||shelfAdd===m.key)?' open':''}><summary><div><b>${esc(m.name)}</b><small>${m.list.length-n} sold · price ${M(pr)}</small></div><span class="tag ${n?'ok':'bad'}">${n} in stock</span></summary>
+    ${can('stockin')?`<div class="bar" style="margin:8px 0"><button class="btn s" onclick="openAdd('${m.key}')">➕ Add stock to this model</button></div>${shelfAdd===m.key?addPanel(m):''}`:''}
     ${L.slice().reverse().map(p=>`<div class="row"><div><b style="font-weight:600">${esc(p.imei)}</b><small>${can('cost')?'cost '+M(p.cost)+(p.supplier?' · '+esc(p.supplier):'')+' · ':''}${p.date}</small></div><div class="r"><span class="tag ${p.status==='in'?'ok':''}">${p.status==='in'?'In stock':'Sold'}</span>${p.status==='in'&&can('del')?` <button class="btn g s" onclick="delPhone('${p.id}')">✕</button>`:''}</div></div>`).join('')}</details>`}).join(''):empty('No phones yet');
 }
 function list(){$('pl').innerHTML=shelves()}
