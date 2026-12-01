@@ -79,6 +79,14 @@ body.auth header,body.auth .bnav{display:none}body.auth{padding-bottom:0}body.au
 .stp{display:flex;align-items:center;gap:10px}.stp button{width:36px;height:36px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;cursor:pointer}.stp b{font-size:18px;min-width:22px;text-align:center;display:inline!important}
 .stp3{display:flex;align-items:center;gap:10px;margin-bottom:12px}.stp3 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--pr);color:var(--pt);display:grid;place-items:center;font:700 13px system-ui}.stp3 h2{margin:0}
 .sellw{padding-bottom:92px}.sumbar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:20px;background:var(--card);box-shadow:0 8px 30px rgba(40,50,110,.28);border:1px solid var(--bd)}.sumbar b{display:block;font-size:20px}.sumbar small{color:var(--mu)}
+.card h2{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 12px}
+.f{align-items:end;gap:12px}.f label{margin:0}.f input:not([type=checkbox]),.f select{height:46px}.f textarea{min-height:90px}
+.bar{align-items:end;gap:10px}
+.row{align-items:center;gap:12px;padding:12px 0}.row>div:first-child{min-width:0;flex:1}.row>.r{flex:none}
+.row .r{text-align:right;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}.row small{display:block;margin-top:2px;overflow-wrap:anywhere}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.15}.btn.s{min-height:36px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}
+.ptile{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px 8px;border:1px solid var(--bd);border-radius:18px;background:var(--card);color:var(--tx);cursor:pointer;font:inherit}.ptile b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}.ptile small{color:var(--mu)}.ptile.on{border-color:var(--pr);box-shadow:0 0 0 2px color-mix(in srgb,var(--pr) 25%,transparent)}
 </style></head>
 <body>
 <header><button class="ib" onclick="openDrawer()" aria-label="Menu">☰</button><div class="brand"><span id="shl"><svg width="40" height="40" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#5b4bf0"/><rect x="15" y="8" width="18" height="32" rx="4" fill="#fff"/><rect x="18" y="12" width="12" height="20" rx="1.5" fill="#5b4bf0"/><rect x="22.5" y="35" width="3" height="1.5" rx=".7" fill="#5b4bf0"/></svg></span><div><b id="shn">TECNO Official Showroom by TECH Hub</b><small id="sha">Bazar Road, Beside The One Bank, Sadar Lakshmipur</small></div></div><small id="dt" style="display:none"></small><button class="ib" onclick="go('notes')" aria-label="Notifications">🔔<span id="bdot"></span></button><button class="ib" id="hav" onclick="go('profile')" aria-label="Profile"></button></header>
@@ -123,7 +131,7 @@ V.dash=()=>{
   const due=db.sales.filter(s=>s.pay==='inst'&&!s.returned).reduce((a,s)=>a+Math.max(0,s.total-paidOf(s)),0);
   return `${can('accounts')?`<div class="card hero"><div class="k">${dd===today()?'Today':esc(dd)} · Sales</div><div class="v" style="font-size:32px">${M(tot)}</div><div style="opacity:.9">${S.length} sale(s) · collected ${M(col)}</div></div>`:''}
   ${homeGrid()}
-  ${noteCard()}${ckCard()}${stockValCard()}
+  ${ckCard()}${stockValCard()}
   <div class="grid" style="margin-bottom:12px">
    ${can('accounts')?ACCS.map(a=>`<div class="card"><div class="k">${a}</div><div class="v ${bal(a)<0?'bad':''}">${M(bal(a))}</div></div>`).join(''):''}
    <div class="card"><div class="k">Phones in stock</div><div class="v">${stock}</div></div>
@@ -142,11 +150,9 @@ V.sell=()=>{
   const ms=models().filter(m=>m.list.some(p=>p.status==='in')),ac=db.acc.filter(a=>a.qty>0),g=calc(),inst=sf.pay==='inst';
   const cm=ms.find(m=>m.key===sf.model),imeis=cm?cm.list.filter(p=>p.status==='in'):[],it=findItem(sf.item);
   const chip=(on,fn,t,sub)=>`<button class="chip${on?' on':''}" onclick="${fn}">${t}${sub!==undefined?` <b>${sub}</b>`:''}</button>`;
-  const prod=sf.kind==='phone'?`<label>Find by IMEI (scan or type)<div style="display:flex;gap:6px"><input id="si" inputmode="numeric" placeholder="IMEI" onchange="imeiPick(this.value)">${canScan()?`<button class="btn o" onclick="scanGo('sell')">📷</button>`:''}</div></label>
-    <div class="lbl">Model</div><div class="chips">${ms.length?ms.map(m=>chip(m.key===sf.model,`setModel('${m.key}')`,esc(m.name),m.list.filter(p=>p.status==='in').length)).join(''):'<small>No phones in stock</small>'}</div>
-    ${cm?`<div class="lbl">IMEI (tap to choose)</div><div class="chips">${imeis.map(p=>chip(p.id===sf.item,`pick('${p.id}')`,'…'+esc(p.imei.slice(-6)))).join('')}</div>`:''}`
-    :`<div class="lbl">Accessory</div><div class="chips">${ac.length?ac.map(a=>chip(a.id===sf.item,`pick('${a.id}')`,esc(a.name),a.qty)).join(''):'<small>No accessories in stock</small>'}</div>`;
-  const sel=it?`<div class="psel"><div><b>${esc(sf.kind==='phone'?it.brand+' '+it.model:it.name)}</b><small>${it.imei?'IMEI '+esc(it.imei):'In stock: '+it.qty}</small></div>${sf.kind==='acc'?`<div class="stp"><button onclick="qtyStep(-1)">−</button><b>${sf.qty}</b><button onclick="qtyStep(1)">+</button></div>`:''}</div>`:'<div class="psel off"><small>Choose a product above</small></div>';
+  const prod=sf.kind==='phone'?`<label>IMEI — scan or type<div style="display:flex;gap:6px"><input id="si" inputmode="numeric" placeholder="Full IMEI or last 5+ digits" onchange="imeiPick(this.value)">${canScan()?`<button class="btn o" onclick="scanGo('sell')">📷</button>`:''}</div></label>`
+    :`${canScan()?`<button class="btn o" style="width:100%;margin-bottom:8px" onclick="scanGo('sell')">📷 Scan accessory barcode</button>`:''}<div class="lbl" style="margin-top:6px">Accessory</div><div class="chips">${ac.length?ac.map(a=>chip(a.id===sf.item,`pick('${a.id}')`,esc(a.name),a.qty)).join(''):'<small>No accessories in stock</small>'}</div>`;
+  const sel=it?`<div class="psel"><div style="display:flex;gap:10px;align-items:center">${thumb(sf.kind==='phone'?pic((it.brand+' '+it.model).trim().toLowerCase()):it.img,sf.kind==='phone'?'📱':'🎧',44)}<div><b>${esc(sf.kind==='phone'?it.brand+' '+it.model:it.name)}</b><small>${it.imei?'IMEI '+esc(it.imei):'In stock: '+it.qty}</small></div></div>${sf.kind==='acc'?`<div class="stp"><button onclick="qtyStep(-1)">−</button><b>${sf.qty}</b><button onclick="qtyStep(1)">+</button></div>`:''}</div>`:'<div class="psel off"><small>Choose a product above</small></div>';
   const kb=(k,l)=>`<button class="${sf.kind===k?'on':''}" onclick="sf.kind='${k}';sf.item='';sf.price='';sf.model='';draw()">${l}</button>`,pb=(k,l)=>`<button class="${sf.pay===k?'on':''}" onclick="sset('pay','${k}');draw()">${l}</button>`;
   return `<div class="sellw">
   <div class="card"><div class="stp3"><i>1</i><h2>Product</h2></div><div class="seg">${kb('phone','📱 Phone')}${kb('acc','🎧 Accessory')}</div>${prod}${sel}
@@ -202,7 +208,8 @@ function onScan(raw){
     else ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+code;
     if(t==='stock')imeiChk();else saChk();
     if($(id)&&val(id).trim())Android.scan();else scanT='';
-  }else if(t==='sell'){scanT='';imeiPick(code)}
+  }else if(t==='sell'){scanT='';if(sf.kind==='acc'||(!/^\d{15}$/.test(code)&&findAcc(code))){sf.kind='acc';const a=findAcc(code);if(a)pick(a.id);else toast('No accessory with this barcode')}else imeiPick(code)}
+  else if(t==='acccode'){scanT='';const e=$('acd');if(e)e.value=code;const a=findAcc(code);if(a){$('an').value=a.name;$('ac').value=a.cost||'';$('ap').value=a.price||'';toast('Found: '+a.name+' — enter quantity')}else toast('Barcode scanned')}
   else if(t==='search'){scanT='';q=code;const e=$('qs');if(e)e.value=code;list()}
   else if(t==='check'){scanT='';const e=$('ck');if(e)e.value=code;checkImei(code)}
 }
@@ -239,8 +246,8 @@ function lock(){cur=null;authS.mode='';draw()}
 const normLogin=s=>{s=String(s||'').trim().toLowerCase();if(s.includes('@'))return s;let d=s.replace(/[^\d]/g,'');if(d.startsWith('880')&&d.length===13)d='0'+d.slice(3);return /^\d{8,15}$/.test(d)?d:s};
 const validLogin=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)||/^\d{8,15}$/.test(s);
 const findUser=v=>{const k=normLogin(v),n=String(v).trim().toLowerCase();return db.users.find(u=>(u.login&&u.login===k)||u.name.toLowerCase()===n)};
-const GROUPS=[['Main',[['dash','🏠','Home'],['sell','🛒','Sell'],['hist','🧾','Sales']]],['Stock',[['phones','📱','Mobiles'],['acc','🎧','Accessories']]],['Money',[['accounts','🏦','Accounts'],['inst','💳','Installments'],['costs','💸','Costs & profit'],['promos','🏷️','Promos']]],['Team',[['chat','💬','Messages'],['notes','🔔','Notifications'],['users','👥','Users']]],['System',[['settings','⚙️','Settings'],['profile','🙍','My profile']]]];
-const PAGE={};GROUPS.forEach(g=>g[1].forEach(i=>{PAGE[i[0]]=i}));
+const GROUPS=[['Main',[['dash','🏠','Home'],['sell','🛒','Sell'],['hist','🧾','Sales']]],['Stock',[['phones','📱','Mobiles'],['acc','🎧','Accessories']]],['Money',[['accounts','🏦','Accounts'],['inst','💳','Installments'],['costs','💸','Costs & profit'],['promos','🏷️','Promos']]],['Team',[['chat','💬','Messages'],['users','👥','Users']]],['System',[['settings','⚙️','Settings'],['profile','🙍','My profile']]]];
+const PAGE={};GROUPS.forEach(g=>g[1].forEach(i=>{PAGE[i[0]]=i}));PAGE.notes=['notes','🔔','Notifications'];
 const openDrawer=()=>document.body.classList.add('dopen'),closeDrawer=()=>document.body.classList.remove('dopen');
 function appBack(){if(!cur)return false;if(document.body.classList.contains('dopen')){closeDrawer();return true}if(view!=='dash'){go('dash');return true}return false}
 const commitPw=()=>{try{if(window.Android&&Android.savePassword)Android.savePassword()}catch(e){}};
@@ -254,7 +261,7 @@ function draw(){
   if(!tabOk(view))view='dash';
   const h=V[view](),bg={notes:unread(),chat:chatUnread()},pg=PAGE[view]||['','','Home'];
   drawDrawer(bg);
-  const bt=[['dash','🏠','Home'],['sell','🛒','Sell'],['phones','📱','Mobiles'],['hist','🧾','Sales']].filter(i=>tabOk(i[0])),more=bg.notes+bg.chat;
+  const bt=[['dash','🏠','Home'],['sell','🛒','Sell'],['phones','📱','Mobiles'],['hist','🧾','Sales']].filter(i=>tabOk(i[0])),more=bg.chat;
   $('bnav').innerHTML=bt.map(i=>`<button class="${i[0]===view?'on':''}" onclick="go('${i[0]}')"><i>${i[1]}</i>${i[2]}</button>`).join('')+`<button onclick="openDrawer()"><i>☰</i>More${more?`<span class="dot">${more}</span>`:''}</button>`;
   $('bdot').innerHTML=bg.notes?`<span class="dot">${bg.notes}</span>`:'';
   $('hav').innerHTML=av(cur,34);
@@ -545,7 +552,7 @@ function onDriveResult(r){
 }
 function onDriveRestore(text){restoreData(text)}
 
-const TILE={sell:['🛒','#4f46e5','Sell'],phones:['📱','#8b5cf6','Mobiles'],acc:['🎧','#ec4899','Accessories'],hist:['🧾','#0ea5e9','Sales'],inst:['💳','#f59e0b','Installments'],accounts:['🏦','#10b981','Accounts'],promos:['🏷️','#ef4444','Promos'],notes:['🔔','#f97316','Notifications'],chat:['💬','#06b6d4','Messages'],costs:['💸','#e11d48','Costs'],users:['👥','#6366f1','Users'],settings:['⚙️','#64748b','Settings']};
+const TILE={sell:['🛒','#4f46e5','Sell'],phones:['📱','#8b5cf6','Mobiles'],acc:['🎧','#ec4899','Accessories'],hist:['🧾','#0ea5e9','Sales'],inst:['💳','#f59e0b','Installments'],accounts:['🏦','#10b981','Accounts'],promos:['🏷️','#ef4444','Promos'],chat:['💬','#06b6d4','Messages'],costs:['💸','#e11d48','Costs'],users:['👥','#6366f1','Users'],settings:['⚙️','#64748b','Settings']};
 function goCheck(){const e=$('ck');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.focus()}}
 function homeGrid(){
   const t=today(),inStock=db.phones.filter(p=>p.status==='in').length,todayN=db.sales.filter(s=>s.date===t&&!s.returned).length;
@@ -560,8 +567,9 @@ function homeGrid(){
 const initials=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const av=(u,s)=>{s=s||36;return u&&u.photo?`<img src="${u.photo}" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;vertical-align:middle">`:`<span style="display:inline-flex;width:${s}px;height:${s}px;border-radius:50%;background:var(--pr);color:var(--pt);align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(s*.4)}px;vertical-align:middle">${esc(initials(u&&u.name))}</span>`};
 let photoT='';
+const isProd=t=>/^(mp|ap):/.test(String(t));
 function pickPhoto(t){
-  if(!cur||(t==='shop'&&cur.role!=='admin')||(t!=='shop'&&cur.role!=='admin'&&cur.id!==t))return toast('Not allowed');
+  if(!cur||(isProd(t)?!can('stockin'):((t==='shop'&&cur.role!=='admin')||(t!=='shop'&&cur.role!=='admin'&&cur.id!==t))))return toast('Not allowed');
   photoT=t;
   if(window.Android&&typeof Android.pickImage==='function')Android.pickImage();
   else if(canPick())Android.pickFile();
@@ -570,7 +578,7 @@ function pickPhoto(t){
 function setPhoto(b64,name){
   const ext=String(name).split('.').pop().toLowerCase(),mime=ext==='png'?'image/png':ext==='webp'?'image/webp':ext==='gif'?'image/gif':'image/jpeg';
   const img=new Image();
-  img.onload=()=>{const c=document.createElement('canvas'),s=160,k=Math.min(img.width,img.height);c.width=c.height=s;c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,s,s);applyPhoto(c.toDataURL('image/jpeg',.8))};
+  img.onload=()=>{const c=document.createElement('canvas'),s=isProd(photoT)?200:160,k=Math.min(img.width,img.height);c.width=c.height=s;c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,s,s);applyPhoto(c.toDataURL('image/jpeg',.72))};
   img.onerror=()=>{photoT='';toast('Could not read this image')};
   img.src='data:'+mime+';base64,'+b64;
 }
@@ -578,13 +586,16 @@ function onPhotoPicked(b64){if(!photoT)return;setPhoto(b64,'p.jpg')}
 function onPhotoFail(){photoT='';toast('Could not read the photo')}
 function applyPhoto(d){
   const t=photoT;photoT='';
-  if(t==='shop'){if(!cur||cur.role!=='admin')return;db.set.logo=d}
+  if(isProd(t)){if(!can('stockin'))return;const id=decodeURIComponent(t.slice(3));
+    if(t[0]==='m'){db.set.pics=db.set.pics||{};db.set.pics[id]=d}else{const a=db.acc.find(x=>x.id===id);if(!a)return;a.img=d}}
+  else if(t==='shop'){if(!cur||cur.role!=='admin')return;db.set.logo=d}
   else{const u=db.users.find(x=>x.id===t);if(!u||!cur||(cur.role!=='admin'&&cur.id!==u.id))return toast('Not allowed');u.photo=d}
   save();toast('Photo saved ✓');draw();
 }
 function delPhoto(t){
   if(!cur)return;
-  if(t==='shop'){if(cur.role!=='admin')return;delete db.set.logo}
+  if(isProd(t)){if(!can('stockin'))return;const id=decodeURIComponent(t.slice(3));if(t[0]==='m'){if(db.set.pics)delete db.set.pics[id]}else{const a=db.acc.find(x=>x.id===id);if(a)delete a.img}}
+  else if(t==='shop'){if(cur.role!=='admin')return;delete db.set.logo}
   else{const u=db.users.find(x=>x.id===t);if(!u||(cur.role!=='admin'&&cur.id!==u.id))return;delete u.photo}
   save();draw();
 }
@@ -770,7 +781,7 @@ function pickModel(k){
   const t=$('pi');if(t&&t.focus)t.focus();
 }
 const quickBar=()=>(!can('stockin')||!models().length)?'':`<div class="lbl" style="margin-top:0">Quick add stock — tap a model</div><div class="chips" style="margin-bottom:12px">${models().map(m=>`<button class="chip${shelfAdd===m.key?' on':''}" onclick="quickAdd('${m.key}')">${esc(m.name)} <b>${m.list.filter(p=>p.status==='in').length}</b></button>`).join('')}<button class="chip" onclick="newModel()">➕ New model</button></div>`;
-function quickAdd(k){shelfAdd=k;q='';draw();setTimeout(()=>{const e=$('sai');if(e&&e.scrollIntoView){e.scrollIntoView({block:'center'});e.focus()}},60)}
+function quickAdd(k){shelfAdd=k;gridOpen=k;q='';draw();setTimeout(()=>{const e=$('sai');if(e&&e.scrollIntoView){e.scrollIntoView({block:'center'});e.focus()}},60)}
 function newModel(){shelfAdd='';draw();setTimeout(()=>{const e=$('pb');if(e&&e.scrollIntoView){e.scrollIntoView({block:'center'});e.focus()}},60)}
 function openAdd(k){shelfAdd=shelfAdd===k?'':k;list();setTimeout(()=>{const e=$('sai');if(e&&e.focus)e.focus()},60)}
 const addPanel=m=>{const l=m.list[m.list.length-1];return `<div style="border:1px solid var(--pr);border-radius:16px;padding:12px;margin:0 0 10px"><b>${esc(m.name)}</b><small style="display:block;margin-bottom:8px;color:var(--mu)">Paste or scan IMEIs. They join the existing stock of this model.</small><div class="f"><label>Cost each (৳)<input id="sac" type="number" min="0" value="${l.cost||''}"></label><label>Selling price (৳)<input id="sap" type="number" min="0" value="${l.price||''}"></label><label>Paid from<select id="saa"><option value="">Don’t record</option>${accOpts('')}</select></label><label class="full">IMEI list — one per line<textarea id="sai" rows="5" oninput="saChk()" placeholder="123456789012345"></textarea></label></div><div class="row" style="border:0"><small id="sachk">0 IMEI</small><div style="display:flex;gap:6px">${scanBtn('shelf')}<button class="btn" onclick="addToModel('${m.key}')">Add</button></div></div></div>`};
@@ -786,6 +797,84 @@ function addToModel(k){
   if(a)txn(a,'out',cost*r.ok.length,'Purchase: '+m.name+' ×'+r.ok.length,'purchase');
   shelfAdd='';save();toast(r.ok.length+' phone(s) added to '+m.name+' ✓');draw();
 }
+
+const findAcc=c=>db.acc.find(a=>a.code&&a.code===String(c).trim());
+const ek=k=>encodeURIComponent(k).replace(/'/g,'%27');
+const pic=k=>(db.set.pics&&db.set.pics[k])||'';
+const thumb=(src,ic,s)=>src?`<img src="${src}" style="width:${s}px;height:${s}px;border-radius:12px;object-fit:cover;flex:none">`:`<span style="width:${s}px;height:${s}px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:${Math.round(s*.5)}px;flex:none">${ic}</span>`;
+let vmode='list';try{vmode=localStorage.getItem('tecno_vm')||'list'}catch(e){}
+let modEdit='',gridOpen='',accOpen='';
+const vmToggle=()=>`<div class="seg" style="margin:0 0 12px"><button class="${vmode==='list'?'on':''}" onclick="setVm('list')">☰ List</button><button class="${vmode==='grid'?'on':''}" onclick="setVm('grid')">▦ Grid</button></div>`;
+function setVm(v){vmode=v;try{localStorage.setItem('tecno_vm',v)}catch(e){}draw()}
+const stockBody=()=>vmode==='grid'?phoneGrid():shelves();
+function phoneGrid(){
+  const ql=q.toLowerCase().trim(),S=models().filter(m=>!ql||(m.name+' '+m.list.map(p=>p.imei).join(' ')).toLowerCase().includes(ql));
+  if(!S.length)return empty('No phones yet');
+  return `<div class="pgrid">${S.map(m=>{const n=m.list.filter(p=>p.status==='in').length,pr=m.list[m.list.length-1].price;return `<button class="ptile${gridOpen===m.key?' on':''}" onclick="gridOpen=gridOpen==='${m.key}'?'':'${m.key}';list()">${thumb(pic(m.key),'📱',72)}<b>${esc(m.name)}</b><span class="tag ${n?'ok':'bad'}">${n} in stock</span><small>${M(pr)}</small></button>`}).join('')}</div>${gridOpen?`<div style="margin-top:12px">${shelves(gridOpen)}</div>`:''}`;
+}
+function shelves(only){
+  const ql=q.toLowerCase().trim();
+  const S=models().filter(m=>!only||m.key===only).map(m=>({m,L:m.list.filter(p=>!ql||(m.name+p.imei).toLowerCase().includes(ql))})).filter(x=>x.L.length);
+  return S.length?S.map(({m,L})=>{const n=m.list.filter(p=>p.status==='in').length,pr=m.list[m.list.length-1].price,open=ql||only||shelfAdd===m.key||modEdit===m.key;
+    return `<details class="shelf"${open?' open':''}><summary><div style="display:flex;gap:10px;align-items:center;min-width:0">${thumb(pic(m.key),'📱',44)}<div style="min-width:0"><b>${esc(m.name)}</b><small>${m.list.length-n} sold · price ${M(pr)}</small></div></div><span class="tag ${n?'ok':'bad'}">${n} in stock</span></summary>
+    ${can('stockin')?`<div class="bar" style="margin:8px 0"><button class="btn s" onclick="openAdd('${m.key}')">➕ Add stock</button><button class="btn o s" onclick="modEditOpen('${ek(m.key)}')">✏️ Edit</button><button class="btn o s" onclick="pickPhoto('mp:${ek(m.key)}')">📷 Photo</button>${pic(m.key)?`<button class="btn g s" onclick="delPhoto('mp:${ek(m.key)}')">Remove photo</button>`:''}</div>${modEdit===m.key?modEditPanel(m):''}${shelfAdd===m.key?addPanel(m):''}`:''}
+    ${L.slice().reverse().map(p=>`<div class="row"><div><b style="font-weight:600">${esc(p.imei)}</b><small>${can('cost')?'cost '+M(p.cost)+(p.supplier?' · '+esc(p.supplier):'')+' · ':''}${p.date}</small></div><div class="r"><span class="tag ${p.status==='in'?'ok':''}">${p.status==='in'?'In stock':'Sold'}</span>${p.status==='in'&&can('del')?` <button class="btn g s" onclick="delPhone('${p.id}')">✕</button>`:''}</div></div>`).join('')}</details>`}).join(''):empty('No phones yet');
+}
+function modEditOpen(k){modEdit=modEdit===decodeURIComponent(k)?'':decodeURIComponent(k);list()}
+const modEditPanel=m=>{const l=m.list[m.list.length-1];return `<div style="border:1px solid var(--pr);border-radius:16px;padding:12px;margin:0 0 10px"><b>Edit model</b><small style="display:block;margin-bottom:8px;color:var(--mu)">Fixing a wrong name updates every phone of this model and old sales records.</small><div class="f"><label>Brand<input id="mbr" value="${esc(l.brand)}"></label><label>Model<input id="mmo" value="${esc(l.model)}"></label><label>Selling price (৳)<input id="mpr" type="number" min="0" value="${l.price||''}"></label>${can('cost')?`<label>Cost each (৳)<input id="mco" type="number" min="0" value="${l.cost||''}"></label>`:''}</div><div class="bar" style="margin:10px 0 0"><button class="btn s" onclick="saveModel('${ek(m.key)}')">Save</button><button class="btn o s" onclick="modEdit='';list()">Cancel</button></div></div>`};
+function saveModel(e){
+  const k=decodeURIComponent(e);if(!can('stockin'))return toast('Not allowed');
+  const m=models().find(x=>x.key===k);if(!m)return;
+  const brand=val('mbr').trim(),model=val('mmo').trim();if(!brand||!model)return toast('Enter brand and model');
+  const price=val('mpr')===''?null:+val('mpr'),cost=(can('cost')&&val('mco')!=='')?+val('mco'):null,imeis=new Set(m.list.map(p=>p.imei)),nk=(brand+' '+model).trim().toLowerCase();
+  m.list.forEach(p=>{p.brand=brand;p.model=model;if(p.status==='in'){if(price!==null)p.price=price;if(cost!==null)p.cost=cost}});
+  db.sales.forEach(s=>{if(s.kind==='phone'&&imeis.has(s.imei))s.name=brand+' '+model});
+  if(db.set.pics&&db.set.pics[k]&&nk!==k){db.set.pics[nk]=db.set.pics[nk]||db.set.pics[k];delete db.set.pics[k]}
+  if(gridOpen===k)gridOpen=nk;modEdit='';shelfAdd='';save();toast('Model updated ✓');draw();
+}
+const accEditPanel=a=>`<div style="border:1px solid var(--pr);border-radius:16px;padding:12px;margin:0 0 10px"><b>Edit accessory</b><div class="f" style="margin-top:8px"><label class="full">Name<input id="aen" value="${esc(a.name)}"></label><label>Quantity in stock<input id="aeq" type="number" min="0" value="${a.qty}"></label><label>Selling price (৳)<input id="aep" type="number" min="0" value="${a.price||''}"></label>${can('cost')?`<label>Cost each (৳)<input id="aec" type="number" min="0" value="${a.cost||''}"></label>`:''}<label>Barcode / QR<input id="aed" value="${esc(a.code||'')}"></label></div><div class="bar" style="margin:10px 0 0"><button class="btn s" onclick="saveAcc('${a.id}')">Save</button><button class="btn o s" onclick="pickPhoto('ap:${a.id}')">📷 Photo</button>${a.img?`<button class="btn g s" onclick="delPhoto('ap:${a.id}')">Remove photo</button>`:''}<button class="btn o s" onclick="accOpen='';draw()">Cancel</button></div></div>`;
+function saveAcc(id){
+  if(!can('stockin'))return toast('Not allowed');
+  const a=db.acc.find(x=>x.id===id);if(!a)return;
+  const name=val('aen').trim(),qty=Math.max(0,Math.floor(+val('aeq')||0));
+  if(!name)return toast('Enter a name');
+  if(db.acc.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))return toast('Another item already has this name');
+  const old=a.name;a.name=name;a.qty=qty;a.price=+val('aep')||0;if(can('cost')&&val('aec')!=='')a.cost=+val('aec')||0;
+  const c=val('aed').trim();if(c)a.code=c;else delete a.code;
+  if(old!==name)db.sales.forEach(s=>{if(s.kind==='acc'&&s.name.toLowerCase()===old.toLowerCase())s.name=name});
+  accOpen='';save();toast('Accessory updated ✓');draw();
+}
+const accRow=a=>`<div class="row"><div style="display:flex;gap:10px;align-items:center;min-width:0">${thumb(a.img,'🎧',44)}<div style="min-width:0"><b>${esc(a.name)}</b><small>${can('cost')?'cost '+M(a.cost)+' · ':''}price ${M(a.price)}${a.code?' · '+esc(a.code):''}</small></div></div><div class="r"><span class="tag ${a.qty<=db.set.low?'bad':'ok'}">${a.qty} pcs</span><div>${can('stockin')?`<button class="btn o s" onclick="accOpen='${a.id}';draw()">✏️ Edit</button> `:''}${can('del')?`<button class="btn g s" onclick="delAcc('${a.id}')">✕</button>`:''}</div></div></div>${accOpen===a.id&&can('stockin')?accEditPanel(a):''}`;
+const accTile=a=>`<button class="ptile${accOpen===a.id?' on':''}" onclick="accOpen=accOpen==='${a.id}'?'':'${a.id}';draw()">${thumb(a.img,'🎧',72)}<b>${esc(a.name)}</b><span class="tag ${a.qty<=db.set.low?'bad':'ok'}">${a.qty} pcs</span><small>${M(a.price)}</small></button>`;
+const accBody=()=>{
+  if(!db.acc.length)return empty('No accessories yet');
+  if(vmode!=='grid')return db.acc.map(accRow).join('');
+  const o=db.acc.find(a=>a.id===accOpen);
+  return `<div class="pgrid">${db.acc.map(accTile).join('')}</div>${o&&can('stockin')?`<div style="margin-top:12px">${accEditPanel(o)}</div>`:''}`;
+};
+V.acc=()=>`${can('stockin')?`<div class="card"><h2>Add / restock accessory</h2><div class="f">
+  <label class="full">Barcode / QR (optional)<div style="display:flex;gap:6px"><input id="acd" placeholder="Scan or type" style="flex:1">${canScan()?`<button type="button" class="btn o" onclick="scanGo('acccode')">📷 Scan</button>`:''}</div></label>
+  <label>Name<input id="an" placeholder="Type-C cable"></label><label>Quantity<input id="aq" type="number" min="1"></label>
+  <label>Cost each (৳)<input id="ac" type="number" min="0"></label><label>Selling price (৳)<input id="ap" type="number" min="0"></label>
+  <label>Paid from<select id="aa"><option value="">Don’t record</option>${accOpts('')}</select></label></div>
+  <div style="margin-top:10px"><button class="btn" onclick="addAcc()">Save to stock</button></div></div>`:''}
+  <div class="card"><h2>Accessories stock</h2>${vmToggle()}${accBody()}</div>${stockCard()}`;
+function addAcc(){if(!can('stockin'))return toast('Not allowed');
+  const name=val('an').trim(),qty=+val('aq'),cost=+val('ac')||0,price=+val('ap')||0,a=val('aa'),code=val('acd').trim();
+  if(!name||!(qty>0))return toast('Enter name and quantity');
+  let it=(code&&findAcc(code))||db.acc.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(it){it.qty+=qty;if(cost)it.cost=cost;if(price)it.price=price;if(code&&!it.code)it.code=code}
+  else{it={id:uid(),name,qty,cost,price};if(code)it.code=code;db.acc.push(it)}
+  notify('stock',(cur?cur.name:'')+' added '+qty+' × '+it.name+' to stock','admin');
+  if(a)txn(a,'out',cost*qty,'Stock: '+it.name+' ×'+qty,'purchase');
+  save();toast('Stock updated ✓');draw();
+}
+const FZ=[['Small',.9],['Normal',1],['Large',1.12],['Extra large',1.25]];
+function applyFont(){let f=1;try{f=+(localStorage.getItem('tecno_fz')||1)||1}catch(e){}if(document.body&&document.body.style)document.body.style.zoom=f}
+function setFont(f){try{localStorage.setItem('tecno_fz',String(f))}catch(e){}applyFont();draw()}
+const fontCard=()=>{let f=1;try{f=+(localStorage.getItem('tecno_fz')||1)||1}catch(e){}return `<div class="card"><h2>🔠 Text size</h2><div class="seg" style="margin-bottom:8px">${FZ.map(x=>`<button class="${f===x[1]?'on':''}" onclick="setFont(${x[1]})">${x[0]}</button>`).join('')}</div><small>Makes everything in the app bigger or smaller. Applies on this phone only.</small></div>`};
+{const vp=V.profile,vs=V.settings;V.profile=()=>vp()+fontCard();V.settings=()=>fontCard()+vs()}
+applyFont();
 
 let hd=today(),act=null;
 V.hist=()=>{
@@ -828,7 +917,7 @@ V.phones=()=>`${can('stockin')?`<div class="card"><h2>Purchase mobiles (many IME
   <label>Supplier<input id="pu"></label><label>Paid from<select id="pa"><option value="">Don’t record</option>${accOpts('')}</select></label>
   <label class="full">IMEI list — one per line (paste or type)<textarea id="pi" rows="6" oninput="imeiChk()" placeholder="123456789012345"></textarea></label></div>
   <div class="row"><small id="ichk">0 IMEI</small><div style="display:flex;gap:6px">${scanBtn('stock')}<button class="btn" onclick="addPhones()">Add to stock</button></div></div></div>`:''}
-  <div class="card">${quickBar()}<div class="bar"><label>Search model / IMEI<input id="qs" value="${esc(q)}" oninput="q=this.value;list()"></label>${scanBtn('search')}</div><div id="pl">${shelves()}</div></div>${stockCard()}`;
+  <div class="card">${quickBar()}<div class="bar"><label>Search model / IMEI<input id="qs" value="${esc(q)}" oninput="q=this.value;list()"></label>${scanBtn('search')}</div>${vmToggle()}<div id="pl">${stockBody()}</div></div>${stockCard()}`;
 function parseI(id){const t=val(id||'pi').split(/[\s,;]+/).filter(Boolean),ok=t.filter(x=>/^\d{15}$/.test(x)),u=[...new Set(ok)];
   return{n:t.length,ok:u,bad:t.length-ok.length,dup:ok.length-u.length,ex:u.filter(i=>db.phones.some(p=>p.imei===i))}}
 function imeiChk(){
@@ -847,32 +936,9 @@ function addPhones(){if(!can('stockin'))return toast('Not allowed');
   if(a)txn(a,'out',cost*r.ok.length,'Purchase: '+brand+' '+model+' ×'+r.ok.length,'purchase');
   save();toast(r.ok.length+' phone(s) added ✓');draw();
 }
-function shelves(){
-  const ql=q.toLowerCase().trim();
-  const S=models().map(m=>({m,L:m.list.filter(p=>!ql||(m.name+p.imei).toLowerCase().includes(ql))})).filter(x=>x.L.length);
-  return S.length?S.map(({m,L})=>{const n=m.list.filter(p=>p.status==='in').length,pr=m.list[m.list.length-1].price;
-    return `<details class="shelf"${(ql||shelfAdd===m.key)?' open':''}><summary><div><b>${esc(m.name)}</b><small>${m.list.length-n} sold · price ${M(pr)}</small></div><span class="tag ${n?'ok':'bad'}">${n} in stock</span></summary>
-    ${can('stockin')?`<div class="bar" style="margin:8px 0"><button class="btn s" onclick="openAdd('${m.key}')">➕ Add stock to this model</button></div>${shelfAdd===m.key?addPanel(m):''}`:''}
-    ${L.slice().reverse().map(p=>`<div class="row"><div><b style="font-weight:600">${esc(p.imei)}</b><small>${can('cost')?'cost '+M(p.cost)+(p.supplier?' · '+esc(p.supplier):'')+' · ':''}${p.date}</small></div><div class="r"><span class="tag ${p.status==='in'?'ok':''}">${p.status==='in'?'In stock':'Sold'}</span>${p.status==='in'&&can('del')?` <button class="btn g s" onclick="delPhone('${p.id}')">✕</button>`:''}</div></div>`).join('')}</details>`}).join(''):empty('No phones yet');
-}
-function list(){$('pl').innerHTML=shelves()}
+function list(){$('pl').innerHTML=stockBody()}
 function delPhone(id){if(!can('del'))return toast('Not allowed');if(!confirm('Remove this phone from stock?'))return;db.phones=db.phones.filter(p=>p.id!==id);save();draw()}
 
-V.acc=()=>`${can('stockin')?`<div class="card"><h2>Add / restock accessory</h2><div class="f">
-  <label>Name<input id="an" placeholder="Type-C cable"></label><label>Quantity<input id="aq" type="number" min="1"></label>
-  <label>Cost each (৳)<input id="ac" type="number" min="0"></label><label>Selling price (৳)<input id="ap" type="number" min="0"></label>
-  <label>Paid from<select id="aa"><option value="">Don’t record</option>${accOpts('')}</select></label></div>
-  <div style="margin-top:10px"><button class="btn" onclick="addAcc()">Save to stock</button></div></div>`:''}
-  <div class="card"><h2>Accessories stock</h2>${db.acc.length?db.acc.map(a=>`<div class="row"><div><b>${esc(a.name)}</b><small>${can('cost')?'cost '+M(a.cost)+' · ':''}price ${M(a.price)}</small></div><div class="r"><span class="tag ${a.qty<=db.set.low?'bad':'ok'}">${a.qty} pcs</span> ${can('del')?`<button class="btn g s" onclick="delAcc('${a.id}')">✕</button>`:''}</div></div>`).join(''):empty('No accessories yet')}</div>${stockCard()}`;
-function addAcc(){if(!can('stockin'))return toast('Not allowed');
-  const name=val('an').trim(),qty=+val('aq'),cost=+val('ac')||0,price=+val('ap')||0,a=val('aa');
-  if(!name||!(qty>0))return toast('Enter name and quantity');
-  let it=db.acc.find(x=>x.name.toLowerCase()===name.toLowerCase());
-  if(it){it.qty+=qty;if(cost)it.cost=cost;if(price)it.price=price}else db.acc.push({id:uid(),name,qty,cost,price});
-  notify('stock',(cur?cur.name:'')+' added '+qty+' × '+name+' to stock','admin');
-  if(a)txn(a,'out',cost*qty,'Stock: '+name+' ×'+qty,'purchase');
-  save();toast('Stock updated ✓');draw();
-}
 function delAcc(id){if(!can('del'))return toast('Not allowed');if(!confirm('Delete this item?'))return;db.acc=db.acc.filter(a=>a.id!==id);save();draw()}
 
 V.promos=()=>`<div class="card"><h2>New promo offer</h2><div class="f">
